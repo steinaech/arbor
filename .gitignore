@@ -1,0 +1,5 @@
+# Godot
+.godot/
+*.tmp
+# Baked tree meshes are per project
+*_seed*.res

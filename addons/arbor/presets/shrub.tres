@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="ArborTree" format=3 uid="uid://vlls1xpuv0aw"]
+
+[ext_resource type="Script" uid="uid://bjmu8olxych3" path="res://addons/arbor/core/arbor_leaves.gd" id="1_hjykf"]
+[ext_resource type="Script" uid="uid://qhm3glg8jp0i" path="res://addons/arbor/core/arbor_branch_level.gd" id="2_6ygej"]
+[ext_resource type="Script" uid="uid://da0dfghlk24i1" path="res://addons/arbor/core/arbor_tree.gd" id="3_jchtr"]
+
+[sub_resource type="Resource" id="Resource_cqrd7"]
+script = ExtResource("1_hjykf")
+per_metre = 22.0
+size = 0.4
+shape = 1
+leaves_per_card = 6
+colour = Color(0.2, 0.35, 0.12, 1)
+colour_variant = Color(0.3, 0.42, 0.14, 1)
+
+[sub_resource type="Resource" id="Resource_gjy01"]
+script = ExtResource("2_6ygej")
+count = 8
+start = 0.05
+end = 0.6
+length = 0.9
+radius_ratio = 0.8
+tip_radius = 0.2
+angle = 40.0
+angle_variance = 15.0
+curvature = 25.0
+gravity = -0.1
+wobble = 8.0
+segments = 4
+radial_segments = 4
+
+[sub_resource type="Resource" id="Resource_hd255"]
+script = ExtResource("2_6ygej")
+count = 6
+start = 0.2
+end = 1.0
+length = 0.5
+radius_ratio = 0.6
+angle = 45.0
+wobble = 10.0
+segments = 2
+radial_segments = 3
+
+[resource]
+script = ExtResource("3_jchtr")
+height = 1.6
+trunk_radius = 0.05
+trunk_tip_radius = 0.3
+root_flare = 0.0
+lean = 15.0
+trunk_curvature = 10.0
+trunk_segments = 4
+trunk_radial_segments = 5
+levels = Array[ExtResource("2_6ygej")]([SubResource("Resource_gjy01"), SubResource("Resource_hd255")])
+min_radius = 0.002
+leaves = SubResource("Resource_cqrd7")
+wind_bend = 0.3

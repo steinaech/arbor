@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/arbor/nodes/arbor_wind.gd" id="1_d5dju"]
+[ext_resource type="Script" path="res://addons/arbor/nodes/arbor_tree_3d.gd" id="2_sfcrh"]
+[ext_resource type="Resource" path="res://addons/arbor/presets/broadleaf.tres" id="3_400fs"]
+[ext_resource type="Resource" path="res://addons/arbor/presets/conifer.tres" id="4_vap6l"]
+[ext_resource type="Resource" path="res://addons/arbor/presets/birch.tres" id="5_18s0f"]
+[ext_resource type="Resource" path="res://addons/arbor/presets/shrub.tres" id="6_6if3t"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_cseqi"]
+
+[sub_resource type="Sky" id="Sky_c0e8j"]
+sky_material = SubResource("ProceduralSkyMaterial_cseqi")
+
+[sub_resource type="Environment" id="Environment_0qyae"]
+background_mode = 2
+sky = SubResource("Sky_c0e8j")
+ambient_light_source = 3
+tonemap_mode = 2
+ssao_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aaavm"]
+albedo_color = Color(0.32, 0.38, 0.2, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_x34bx"]
+material = SubResource("StandardMaterial3D_aaavm")
+size = Vector2(120, 120)
+
+[node name="ArborDemo" type="Node3D" unique_id=1733967339]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=422044642]
+environment = SubResource("Environment_0qyae")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1567855120]
+transform = Transform3D(0.81915206, -0.43938506, 0.36868784, 0, 0.64278764, 0.76604444, -0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
+shadow_enabled = true
+
+[node name="ArborWind" type="Node" parent="." unique_id=244106809]
+script = ExtResource("1_d5dju")
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=1713684181]
+mesh = SubResource("PlaneMesh_x34bx")
+
+[node name="Broadleaf0" type="Node3D" parent="." unique_id=2063788355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 0)
+script = ExtResource("2_sfcrh")
+tree = ExtResource("3_400fs")
+
+[node name="Conifer1" type="Node3D" parent="." unique_id=521372893]
+transform = Transform3D(0.6819984, 0, 0.7313537, 0, 1, 0, -0.7313537, 0, 0.6819984, -3, 0, -2)
+script = ExtResource("2_sfcrh")
+tree = ExtResource("4_vap6l")
+
+[node name="Birch2" type="Node3D" parent="." unique_id=1751976357]
+transform = Transform3D(-0.06975648, 0, 0.9975641, 0, 1, 0, -0.9975641, 0, -0.06975648, 6, 0, 0)
+script = ExtResource("2_sfcrh")
+tree = ExtResource("5_18s0f")
+
+[node name="Shrub3" type="Node3D" parent="." unique_id=92115179]
+transform = Transform3D(-0.77714586, 0, 0.6293205, 0, 1, 0, -0.6293205, 0, -0.77714586, 12, 0, 4)
+script = ExtResource("2_sfcrh")
+tree = ExtResource("6_6if3t")
+
+[node name="Broadleaf4" type="Node3D" parent="." unique_id=2058214204]
+transform = Transform3D(-0.99026805, 0, -0.1391731, 0, 1, 0, 0.1391731, 0, -0.99026805, -20, 0, -14)
+script = ExtResource("2_sfcrh")
+tree = ExtResource("3_400fs")
+seed_offset = 1
+
+[node name="Conifer5" type="Node3D" parent="." unique_id=255981314]
+transform = Transform3D(-0.57357633, 0, -0.8191521, 0, 1, 0, 0.8191521, 0, -0.57357633, 2, 0, -16)
+script = ExtResource("2_sfcrh")
+tree = ExtResource("4_vap6l")
+seed_offset = 1
+
+[node name="Conifer6" type="Node3D" parent="." unique_id=1509654011]
+transform = Transform3D(0.20791148, 0, -0.9781476, 0, 1, 0, 0.9781476, 0, 0.20791148, 10, 0, -12)
+script = ExtResource("2_sfcrh")
+tree = ExtResource("4_vap6l")
+seed_offset = 2
+
+[node name="Birch7" type="Node3D" parent="." unique_id=280623767]
+transform = Transform3D(0.85716724, 0, -0.51503813, 0, 1, 0, 0.51503813, 0, 0.85716724, 18, 0, -8)
+script = ExtResource("2_sfcrh")
+tree = ExtResource("5_18s0f")
+seed_offset = 1
+
+[node name="Shrub8" type="Node3D" parent="." unique_id=497692941]
+transform = Transform3D(0.9612617, 0, 0.2756374, 0, 1, 0, -0.2756374, 0, 0.9612617, -6, 0, 6)
+script = ExtResource("2_sfcrh")
+tree = ExtResource("6_6if3t")
+seed_offset = 1
+
+[node name="Shrub9" type="Node3D" parent="." unique_id=577451746]
+transform = Transform3D(0.45399037, 0, 0.8910066, 0, 1, 0, -0.8910066, 0, 0.45399037, 3, 0, 7)
+script = ExtResource("2_sfcrh")
+tree = ExtResource("6_6if3t")
+seed_offset = 2
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=397833953]
+transform = Transform3D(1, 0, 0, 0, 0.9975641, 0.06975647, 0, -0.06975647, 0.9975641, 0, 4, 26)
+fov = 60.0

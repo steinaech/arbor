@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="ArborTree" format=3 uid="uid://ds35muqscu772"]
+
+[ext_resource type="Script" uid="uid://bjmu8olxych3" path="res://addons/arbor/core/arbor_leaves.gd" id="1_xeeu2"]
+[ext_resource type="Script" uid="uid://qhm3glg8jp0i" path="res://addons/arbor/core/arbor_branch_level.gd" id="2_8jmts"]
+[ext_resource type="Script" uid="uid://da0dfghlk24i1" path="res://addons/arbor/core/arbor_tree.gd" id="3_1rqxd"]
+
+[sub_resource type="Resource" id="Resource_o17ti"]
+script = ExtResource("1_xeeu2")
+per_metre = 8.0
+size = 0.45
+droop = 35.0
+leaves_per_card = 6
+leaf_width = 0.55
+colour = Color(0.36, 0.5, 0.15, 1)
+colour_variant = Color(0.5, 0.55, 0.2, 1)
+
+[sub_resource type="Curve" id="Curve_2o3tq"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.6), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Resource" id="Resource_j3uxi"]
+script = ExtResource("2_8jmts")
+count = 14
+start = 0.4
+end = 0.97
+length = 0.4
+length_along_parent = SubResource("Curve_2o3tq")
+radius_ratio = 0.45
+angle = 35.0
+curvature = 20.0
+gravity = 0.3
+wobble = 6.0
+radial_segments = 5
+
+[sub_resource type="Resource" id="Resource_5yxrr"]
+script = ExtResource("2_8jmts")
+count = 8
+start = 0.2
+end = 1.0
+length = 0.5
+radius_ratio = 0.5
+angle = 40.0
+gravity = 0.6
+wobble = 8.0
+segments = 4
+radial_segments = 3
+
+[resource]
+script = ExtResource("3_1rqxd")
+height = 13.0
+trunk_radius = 0.17
+trunk_tip_radius = 0.25
+root_flare = 0.3
+lean = 6.0
+trunk_curvature = 8.0
+levels = Array[ExtResource("2_8jmts")]([SubResource("Resource_j3uxi"), SubResource("Resource_5yxrr")])
+leaves = SubResource("Resource_o17ti")
+bark_colour = Color(0.86, 0.85, 0.8, 1)
+bark_ridge_colour = Color(0.15, 0.14, 0.13, 1)
+bark_roughness = 0.45
+wind_sway = 0.6
+wind_flutter = 0.8
