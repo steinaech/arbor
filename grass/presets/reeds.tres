@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArborGrass" format=3]
+
+[ext_resource type="Script" path="res://addons/arbor/grass/arbor_grass.gd" id="1_q04w1"]
+
+[resource]
+script = ExtResource("1_q04w1")
+blades = 14
+radius = 0.2
+height = 1.5
+height_variance = 0.35
+width = 0.03
+arch = 28.0
+segments = 4
+root_colour = Color(0.16, 0.2, 0.07, 1)
+tip_colour = Color(0.42, 0.48, 0.2, 1)
+dryness = 0.3
+wind_bend = 0.5

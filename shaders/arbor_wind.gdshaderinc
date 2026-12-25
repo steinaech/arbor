@@ -6,8 +6,7 @@
 //   UV2.y   branch sway weight, in levels
 //   COLOR.r sway phase, COLOR.g leaf flutter weight
 
-global uniform vec3 arbor_wind_direction;
-global uniform float arbor_wind_strength;
+#include "res://addons/arbor/shaders/arbor_wind_globals.gdshaderinc"
 
 uniform float tree_height = 9.0;
 uniform float wind_bend = 0.6;
@@ -34,12 +33,10 @@ vec3 arbor_wind(vec3 vertex, vec3 normal, vec2 weights, vec4 data, mat4 model, v
 	if (strength <= 0.0) {
 		return vertex;
 	}
-	vec3 world_wind = vec3(arbor_wind_direction.x, 0.0, arbor_wind_direction.z);
-	if (dot(world_wind, world_wind) < 0.0001) {
+	vec3 wind = arbor_wind_in_model_space(model);
+	if (wind == vec3(0.0)) {
 		return vertex;
 	}
-	// World direction into the tree's own space (rotation and uniform scale only).
-	vec3 wind = normalize((vec4(normalize(world_wind), 0.0) * model).xyz);
 	float tree_phase = dot(tree_position.xz, TREE_PHASE_SCALE);
 	float gust = 1.0 - GUST_DEPTH + GUST_DEPTH * sin(time * GUST_SPEED + tree_phase) * sin(time * GUST_SPEED * 0.43 + tree_phase * 1.7);
 

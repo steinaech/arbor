@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ArborRock" format=3]
+
+[ext_resource type="Script" path="res://addons/arbor/rocks/arbor_rock.gd" id="1_8i3a5"]
+
+[resource]
+script = ExtResource("1_8i3a5")
+size = Vector3(2.4, 0.8, 1.8)
+facets = 12
+facet_depth = 0.45
+sharpness = 0.9
+layering = 0.06
+layers = 6
+flat_base = 0.3
+colour = Color(0.4, 0.38, 0.36, 1)
+colour_variant = Color(0.47, 0.42, 0.35, 1)
+cover = 0.12

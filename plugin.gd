@@ -7,6 +7,7 @@ extends EditorPlugin
 const SHADER_GLOBALS := {
 	"arbor_wind_direction": {"type": "vec3", "value": Vector3(0.87, 0.0, 0.5)},
 	"arbor_wind_strength": {"type": "float", "value": 0.5},
+	"arbor_wind_drift": {"type": "vec3", "value": Vector3(0.0, 0.0, 1.0)},
 }
 const SETTING_PREFIX := "shader_globals/"
 

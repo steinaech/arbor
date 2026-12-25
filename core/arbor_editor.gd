@@ -11,3 +11,11 @@ extends RefCounted
 static func mark_scene_unsaved() -> void:
 	if Engine.is_editor_hint() and Engine.has_singleton(&"EditorInterface"):
 		Engine.get_singleton(&"EditorInterface").mark_scene_as_unsaved()
+
+
+## The camera the user is looking through: the 3D editor viewport's while editing, else the
+## game's. Null when there is none.
+static func viewport_camera(node: Node) -> Camera3D:
+	if Engine.is_editor_hint() and Engine.has_singleton(&"EditorInterface"):
+		return Engine.get_singleton(&"EditorInterface").get_editor_viewport_3d(0).get_camera_3d()
+	return node.get_viewport().get_camera_3d()

@@ -255,6 +255,7 @@ func _apply_collision() -> void:
 		collider.shape = _trunk_shape
 		_body = StaticBody3D.new()
 		_body.name = "TrunkBody"
+		_body.add_to_group(ArborGround.IGNORED_GROUP)
 		_body.collision_mask = 0
 		_body.add_child(collider)
 		add_child(_body, false, INTERNAL_MODE_BACK)

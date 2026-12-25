@@ -1,8 +1,9 @@
-# Arbor: procedural trees for Godot 4
+# Arbor: procedural trees, grass and rocks for Godot 4
 
 Grow trees in the editor from a resource: a trunk, any number of branch levels and leaf cards,
-with wind, a near/far level of detail, trunk collision and baking. Pure GDScript and Godot
-shaders, no external tools.
+with wind, a near/far level of detail, trunk collision and baking. Cover the ground with grass
+and rocks, on [Terrain3D](https://github.com/TokisanGames/Terrain3D) or any ground with
+collision. Pure GDScript and Godot shaders, no external tools.
 
 ## Install
 
@@ -20,7 +21,10 @@ The repository is the addon folder itself, and must live at `res://addons/arbor/
 2. Add an **ArborTree3D** node and set its **Tree** to one of `presets/*.tres`
    (broadleaf, conifer, birch, shrub).
 3. Add one **ArborWind** node to the scene for moving wind and gusts.
-4. Open `demo/arbor_demo.tscn` to see all four presets.
+4. Open `demo/arbor_demo.tscn` to see all four tree presets.
+5. For grass, add an **ArborGrass3D** and set its **Grass** to one of `grass/presets/*.tres`.
+6. For rocks, add an **ArborRockField3D** and set its **Rock** to one of `rocks/presets/*.tres`,
+   or place a single **ArborRock3D** by hand.
 
 ## Building a species
 
@@ -70,13 +74,48 @@ of the crown (**Crown Normals**), so the canopy shades as one soft shape.
 - Growth stops at 8,000 branches and 40,000 leaf cards so a runaway setting can't freeze the
   editor. The node warns when a tree hits either limit.
 
+## Grass and rocks
+
+`ArborGrass3D` and `ArborRockField3D` fill the ground around the camera, in the editor and in
+the game. They use the scene's Terrain3D node if there is one, and refill as you sculpt or paint
+it. On other ground they need collision on the placement's **Ground Layers**; press **Regrow**
+after moving it. Characters and rigid bodies never count as ground.
+
+Each field has an `ArborPlacement`:
+
+| Setting | What it does |
+|---|---|
+| Density | Things per square metre. |
+| Area Size | The rectangle covered, centred on the node. Zero covers all the ground. |
+| Clumping, Clump Size | Gathers things into patches. |
+| Min/Max Slope, Height Range | Which ground is used. |
+| Terrain Textures | Terrain3D texture numbers to use, such as only the grass texture. |
+| Scale Range, Small Bias | Sizes, and how much more common small ones are. |
+| Follow Slope | 0 stands upright, 1 tips to match the ground. |
+
+**Grass** (`ArborGrass`): tuft shape, colours, dry patches and wind. It thins out toward **View
+Distance** instead of ending in a line. Presets: meadow, lawn, dry steppe, reeds. A lawn needs a
+higher density than the default, around 30.
+
+**Rocks** (`ArborRock`): size, flat facets, sharpness, lumps, ledges, colours, and a cover of
+moss, snow or sand on top. Presets: boulder, river stone, slab, crag. **Variants** sets how many
+different rocks a field mixes. Use one field per size: many stones with a short view distance,
+few crags with a long one.
+
+Rocks and their collision only exist within the field's **View Distance** of the camera. If
+something far away must collide with them, give the placement an area size and set the view
+distance to 0, which keeps the whole area filled.
+
 ## Wind
 
-The shaders read two global parameters. `ArborWind` sets them every frame, with gusts and
-some swing in direction. Without an `ArborWind`, trees use the values in Project Settings ▸
+Trees and grass share the same wind.
+
+The shaders read three global parameters: direction, strength and how far the wind has drifted.
+`ArborWind` sets them every frame, with gusts and some swing in direction. Without an
+`ArborWind`, trees and grass use the values in Project Settings ▸
 Shader Globals, and an `ArborWind` that leaves the scene puts those back.
 
-Each vertex carries its wind data:
+Each tree vertex carries its wind data:
 
 | Channel | Meaning |
 |---|---|
@@ -94,5 +133,9 @@ core/       resources (ArborTree, ArborBranchLevel, ArborLeaves, ArborTreeMeshes
 nodes/      ArborTree3D, ArborWind
 shaders/    bark, leaf, shared wind include
 presets/    broadleaf, conifer, birch, shrub
+scatter/    placement, ground reading and camera-following cells, shared by grass and rocks
+grass/      ArborGrass3D, its resource, mesher, shader and presets
+rocks/      ArborRock3D, ArborRockField3D, their resource, mesher, shader and presets
+docs/       architecture, changelog, tech debt
 demo/       arbor_demo.tscn
 ```

@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="ArborRock" format=3]
+
+[ext_resource type="Script" path="res://addons/arbor/rocks/arbor_rock.gd" id="1_qnd6s"]
+
+[resource]
+script = ExtResource("1_qnd6s")

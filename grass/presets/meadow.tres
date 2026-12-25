@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="ArborGrass" format=3]
+
+[ext_resource type="Script" path="res://addons/arbor/grass/arbor_grass.gd" id="1_1sv02"]
+
+[resource]
+script = ExtResource("1_1sv02")

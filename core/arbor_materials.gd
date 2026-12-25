@@ -78,21 +78,6 @@ static func _update_wind(material: ShaderMaterial, tree: ArborTree) -> void:
 static func _ensure_bark_textures() -> void:
 	if _bark_noise:
 		return
-	var noise := FastNoiseLite.new()
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = BARK_NOISE_FREQUENCY
-	noise.fractal_octaves = BARK_NOISE_OCTAVES
-	_bark_noise = _noise_texture(noise, false)
-	_bark_normal = _noise_texture(noise, true)
-
-
-static func _noise_texture(noise: FastNoiseLite, as_normal_map: bool) -> NoiseTexture2D:
-	var texture := NoiseTexture2D.new()
-	texture.width = BARK_TEXTURE_SIZE
-	texture.height = BARK_TEXTURE_SIZE
-	texture.seamless = true
-	texture.generate_mipmaps = true
-	texture.noise = noise
-	texture.as_normal_map = as_normal_map
-	texture.bump_strength = BARK_BUMP_STRENGTH
-	return texture
+	var noise := ArborNoise.fractal(BARK_NOISE_FREQUENCY, BARK_NOISE_OCTAVES)
+	_bark_noise = ArborNoise.texture(noise, BARK_TEXTURE_SIZE)
+	_bark_normal = ArborNoise.texture(noise, BARK_TEXTURE_SIZE, BARK_BUMP_STRENGTH)
