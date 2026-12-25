@@ -19,3 +19,9 @@ static func viewport_camera(node: Node) -> Camera3D:
 	if Engine.is_editor_hint() and Engine.has_singleton(&"EditorInterface"):
 		return Engine.get_singleton(&"EditorInterface").get_editor_viewport_3d(0).get_camera_3d()
 	return node.get_viewport().get_camera_3d()
+
+
+## Call this after writing files, so new ones show up in the FileSystem dock.
+static func refresh_file_system() -> void:
+	if Engine.is_editor_hint() and Engine.has_singleton(&"EditorInterface"):
+		Engine.get_singleton(&"EditorInterface").get_resource_filesystem().scan()

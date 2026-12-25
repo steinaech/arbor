@@ -15,7 +15,7 @@ trees (core/, nodes/, presets/)   grass/        rocks/
 
 | Resource (data) | Node (what the user adds) | Built by |
 |---|---|---|
-| `ArborTree` | `ArborTree3D` | `ArborGenerator`, `ArborMesher`, `ArborMaterials` |
+| `ArborTree` | `ArborTree3D`: `bake()`, `export_for_instancing()` | `ArborGenerator`, `ArborMesher`, `ArborMaterials` |
 | `ArborGrass`: `near_mesh()`, `far_mesh()`, `material()` | `ArborGrass3D`: `regrow()`, `is_settled()` | `ArborGrassMesher` |
 | `ArborRock`: `mesh(seed_offset)`, `collision_shape(seed_offset)`, `material()` | `ArborRock3D`, `ArborRockField3D`: `regrow()`, `is_settled()` | `ArborRockMesher` |
 | `ArborPlacement`: `place(rect, cell, ground, origin)`, which returns `Placed`: `transforms` and `seeds` | used by both field nodes | |

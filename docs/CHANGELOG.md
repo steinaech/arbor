@@ -9,6 +9,10 @@
 - The wind globals moved to `shaders/arbor_wind_globals.gdshaderinc`, shared by trees and grass.
 - New shader global `arbor_wind_drift`, which moves gusts over the grass. The plugin adds it to Project Settings; reload the project once after updating.
 
+## 0.2.0
+
+- **Export for Instancing:** `ArborTree3D` saves a tree as a plain scene with numbered levels of detail, so Terrain3D or another instancer can paint forests.
+
 ## 0.1.0
 
 - Procedural trees with wind, two-step level of detail, trunk collision and baking.
