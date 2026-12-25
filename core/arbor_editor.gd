@@ -11,3 +11,9 @@ extends RefCounted
 static func mark_scene_unsaved() -> void:
 	if Engine.is_editor_hint() and Engine.has_singleton(&"EditorInterface"):
 		Engine.get_singleton(&"EditorInterface").mark_scene_as_unsaved()
+
+
+## Call this after writing files, so new ones show up in the FileSystem dock.
+static func refresh_file_system() -> void:
+	if Engine.is_editor_hint() and Engine.has_singleton(&"EditorInterface"):
+		Engine.get_singleton(&"EditorInterface").get_resource_filesystem().scan()

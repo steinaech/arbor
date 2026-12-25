@@ -13,9 +13,6 @@ const OVER_BUDGET_WARNING := "This tree hit the branch or leaf limit and was cut
 const RANGE_WARNING := "Hide distance is closer than the far mesh distance, so the far mesh never shows."
 const NO_BRANCHES_WARNING := "The tree has no branch levels, so it's a bare trunk: click the tree resource and press Add Branch Level (Branches group)."
 const NO_LEAVES_WARNING := "The tree has no leaves: click the tree resource and press Add Leaves (Leaves group)."
-## The meshes' bounds grow by this share of the tree's height, so wind never sways a tree
-## out of its own bounds and gets it culled.
-const WIND_BOUNDS_MARGIN := 0.15
 
 @export var tree: ArborTree:
 	set(value):
@@ -78,6 +75,12 @@ const WIND_BOUNDS_MARGIN := 0.15
 
 @export_tool_button("Bake", "Save") var bake_button := bake
 
+@export_group("Forest export")
+## Where Export for Instancing saves the tree's scene.
+@export_dir var export_folder := "res://arbor_trees"
+## Saves this tree as a scene that Terrain3D, or another instancer, can paint in large numbers.
+@export_tool_button("Export for Instancing", "PackedScene") var export_button := export_for_instancing
+
 ## Meshes shared between trees: "<tree id>:<seed offset>" -> [shape fingerprint, weak ref to
 ## ArborTreeMeshes]. Trees hold the strong references, so meshes nobody shows are freed.
 static var _shared := {}
@@ -86,7 +89,6 @@ var _meshes: ArborTreeMeshes
 var _near: MeshInstance3D
 var _far: MeshInstance3D
 var _body: StaticBody3D
-var _trunk_shape: CylinderShape3D
 var _dirty := true
 var _build_queued := false
 
@@ -132,6 +134,40 @@ func bake() -> void:
 	baked = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE)
 	ArborEditor.mark_scene_unsaved()
 	print("ArborTree3D: baked %s" % path)
+
+
+## Saves the current tree as "<tree>_seed<N>.scn" in the export folder: a plain scene with the
+## near and far meshes as detail levels, plus the trunk's collision shape if Trunk Collision is
+## on. It holds a copy, so export again after editing the tree.
+func export_for_instancing() -> void:
+	if tree == null:
+		push_warning("ArborTree3D: set a tree before exporting.")
+		return
+	if export_folder.is_empty():
+		push_warning("ArborTree3D: set an export folder first.")
+		return
+	var source_path := _bake_path()
+	if source_path.is_empty():
+		push_warning("ArborTree3D: save the scene before exporting a tree that is embedded in it.")
+		return
+	var error := DirAccess.make_dir_recursive_absolute(export_folder)
+	if error != OK:
+		push_error("ArborTree3D: could not create %s (error %d)." % [export_folder, error])
+		return
+	var scene_name := source_path.get_file().get_basename()
+	var meshes := ArborMesher.build(tree, seed_offset)
+	var trunk_body := meshes.create_trunk_body(collision_layer) if trunk_collision else null
+	var scene := meshes.to_lod_scene(scene_name, trunk_body)
+	if scene == null:
+		push_error("ArborTree3D: could not pack %s." % scene_name)
+		return
+	var path := export_folder.path_join(scene_name + ".scn")
+	error = ResourceSaver.save(scene, path, ResourceSaver.FLAG_COMPRESS)
+	if error != OK:
+		push_error("ArborTree3D: could not save %s (error %d)." % [path, error])
+		return
+	ArborEditor.refresh_file_system()
+	print("ArborTree3D: exported %s" % path)
 
 
 func _bake_path() -> String:
@@ -211,10 +247,7 @@ func _ensure_nodes() -> void:
 ## Both versions share one box covering either mesh plus wind sway, so they switch at the
 ## same distance.
 func _apply_bounds() -> void:
-	var bounds := AABB()
-	if _meshes:
-		bounds = _meshes.near_mesh.get_aabb().merge(_meshes.far_mesh.get_aabb())
-		bounds = bounds.grow(bounds.size.y * WIND_BOUNDS_MARGIN)
+	var bounds := _meshes.wind_bounds() if _meshes else AABB()
 	_near.custom_aabb = bounds
 	_far.custom_aabb = bounds
 
@@ -250,15 +283,7 @@ func _apply_collision() -> void:
 			_body = null
 		return
 	if _body == null:
-		_trunk_shape = CylinderShape3D.new()
-		var collider := CollisionShape3D.new()
-		collider.shape = _trunk_shape
-		_body = StaticBody3D.new()
-		_body.name = "TrunkBody"
-		_body.collision_mask = 0
-		_body.add_child(collider)
+		_body = _meshes.create_trunk_body(collision_layer)
 		add_child(_body, false, INTERNAL_MODE_BACK)
 	_body.collision_layer = collision_layer
-	_trunk_shape.radius = _meshes.trunk_radius
-	_trunk_shape.height = _meshes.trunk_height
-	_body.get_child(0).position.y = _meshes.trunk_height * 0.5
+	_meshes.fit_trunk_collider(_body.get_child(0))

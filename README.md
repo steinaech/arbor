@@ -70,6 +70,26 @@ of the crown (**Crown Normals**), so the canopy shades as one soft shape.
 - Growth stops at 8,000 branches and 40,000 leaf cards so a runaway setting can't freeze the
   editor. The node warns when a tree hits either limit.
 
+## Forests
+
+One `ArborTree3D` per tree suits hand-placed trees. For a forest, paint them with an instancer
+such as Terrain3D, which draws many copies in batches:
+
+1. Set up an ArborTree3D with the species and seed offset you want, and press **Export for
+   Instancing** (Forest export group). It saves `<tree>_seed<N>.scn` in **Export Folder**.
+2. Repeat with a few seed offsets per species, so the forest doesn't look cloned.
+3. In Terrain3D's asset dock, drop each scene on a mesh slot, set its LOD ranges, and paint.
+
+- The scene holds the near and far meshes as `TreeLOD0` and `TreeLOD1`, with their materials.
+  Wind works on painted trees, and each sways in its own time.
+- It is a copy: export again after editing the tree, then reload the project so Terrain3D picks
+  up the new meshes.
+- Files are named after the tree resource, so two species files with the same name need
+  different export folders.
+- With **Trunk Collision** on, the scene also holds the trunk's collision shape. Terrain3D itself
+  ignores it, so painted trees are solid only if your game reads the shapes and builds bodies.
+  Turn it off for shrubs and anything else to pass through.
+
 ## Wind
 
 The shaders read two global parameters. `ArborWind` sets them every frame, with gusts and
