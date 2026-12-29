@@ -14,6 +14,8 @@ const TRUNK_BODY_NAME := "TrunkBody"
 
 @export var near_mesh: ArrayMesh
 @export var far_mesh: ArrayMesh
+## One card showing pictures of the tree, for the furthest distance. See ArborImpostor.
+@export var impostor_mesh: ArrayMesh
 @export var trunk_height := 0.0
 @export var trunk_radius := 0.0
 ## The tree's fingerprint and seed when it was built, to tell when a bake is out of date.
@@ -52,13 +54,15 @@ func fit_trunk_collider(collider: CollisionShape3D) -> void:
 	collider.position.y = trunk_height * 0.5
 
 
-## A plain scene holding both meshes as numbered detail levels, for tools that draw many
+## A plain scene holding the meshes as numbered detail levels, for tools that draw many
 ## copies of one scene. The meshes carry their own wind bounds, because such tools take only
 ## the mesh and drop the settings on the node. The scene takes over the trunk body, if given.
 func to_lod_scene(scene_name: String, trunk_body: StaticBody3D = null) -> PackedScene:
 	var root := Node3D.new()
 	root.name = scene_name
 	var lod_meshes: Array[ArrayMesh] = [near_mesh, far_mesh]
+	if impostor_mesh:
+		lod_meshes.append(impostor_mesh)
 	for lod in lod_meshes.size():
 		var mesh: ArrayMesh = lod_meshes[lod].duplicate()
 		mesh.custom_aabb = wind_bounds()

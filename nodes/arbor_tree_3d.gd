@@ -137,7 +137,7 @@ func bake() -> void:
 
 
 ## Saves the current tree as "<tree>_seed<N>.scn" in the export folder: a plain scene with the
-## near and far meshes as detail levels, plus the trunk's collision shape if Trunk Collision is
+## near mesh, far mesh and impostor card as detail levels, plus the trunk's collision shape if Trunk Collision is
 ## on. It holds a copy, so export again after editing the tree.
 func export_for_instancing() -> void:
 	if tree == null:
@@ -156,6 +156,7 @@ func export_for_instancing() -> void:
 		return
 	var scene_name := source_path.get_file().get_basename()
 	var meshes := ArborMesher.build(tree, seed_offset)
+	meshes.impostor_mesh = await ArborImpostor.build(meshes.near_mesh, self)
 	var trunk_body := meshes.create_trunk_body(collision_layer) if trunk_collision else null
 	var scene := meshes.to_lod_scene(scene_name, trunk_body)
 	if scene == null:
