@@ -1,5 +1,8 @@
 # Tech debt
 
+- **`ArborTree3D` shows no impostor.** Only exported scenes hold the card; a placed tree keeps its far mesh until `hide_distance`.
+- **Impostors don't sway or tilt.** They have no wind, look flat from high above, and jump between their 16 views.
+
 - **Rock collision follows the camera.** A field with a view distance has no rocks, and no collision, far from the camera. That affects distant physics or AI and dedicated servers. Workaround: give the placement an area size and set the view distance to 0.
 - **Cells fill on the main thread.** Each field may use about 3 ms per frame (`ArborCells.BUDGET_USEC`), plus the overrun of its last cell, and several fields add up. Terrain3D sampling could move to a worker thread; physics raycasts can't.
 - **Dense grass overruns the frame budget.** One cell can't be split across frames, and at a density of 30 it takes about 6 ms, nearly all of it in `ArborPlacement.place()`.

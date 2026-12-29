@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+- **Impostors:** Export for Instancing adds a third level of detail, `TreeLOD2`: one card that turns to face the camera and shows the tree photographed from the nearest of 16 sides, with its own normals for lighting. `ArborImpostor.build()` makes one from any tree mesh. It needs a graphics card, so not headless.
+
 ## 0.4.0
 
 - **Trampling:** `ArborGrass.set_trampling()` bends grass down where a map says so, such as under wheels. Every `ArborGrass3D` is in the `arbor_grass` group.

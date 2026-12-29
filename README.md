@@ -84,7 +84,8 @@ such as Terrain3D, which draws many copies in batches:
 2. Repeat with a few seed offsets per species, so the forest doesn't look cloned.
 3. In Terrain3D's asset dock, drop each scene on a mesh slot, set its LOD ranges, and paint.
 
-- The scene holds the near and far meshes as `TreeLOD0` and `TreeLOD1`, with their materials.
+- The scene holds the near mesh, the far mesh and an impostor card as `TreeLOD0`, `TreeLOD1` and
+  `TreeLOD2`, with their materials. Show the card from about 100 m; it stays cheap past a kilometre.
   Wind works on painted trees, and each sways in its own time.
 - It is a copy: export again after editing the tree, then reload the project so Terrain3D picks
   up the new meshes.
