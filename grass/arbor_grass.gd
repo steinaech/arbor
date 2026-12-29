@@ -149,6 +149,17 @@ func material() -> ShaderMaterial:
 	return _material
 
 
+## Bends the grass down where a map says so, such as under wheels or feet. The map is seen from
+## above and repeats every `span` metres: x and z of the world divided by it are its UV, and red
+## is how flat the grass lies. Only grass within `reach` of `centre` (x and z) along both axes
+## uses it. A reach of 0 turns it off.
+func set_trampling(map: Texture2D, span: float, centre: Vector2, reach: float) -> void:
+	material().set_shader_parameter(&"trample_map", map)
+	material().set_shader_parameter(&"trample_span", span)
+	material().set_shader_parameter(&"trample_centre", centre)
+	material().set_shader_parameter(&"trample_reach", reach)
+
+
 func _shape_changed() -> void:
 	_near_mesh = null
 	_far_mesh = null

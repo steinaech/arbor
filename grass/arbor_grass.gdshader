@@ -16,6 +16,12 @@ uniform float wind_bend = 0.7;
 uniform float wind_flutter = 0.4;
 uniform sampler2D gust_noise : hint_default_white, filter_linear, repeat_enable;
 
+// See ArborGrass.set_trampling().
+uniform sampler2D trample_map : hint_default_black, filter_linear, repeat_enable;
+uniform float trample_span = 256.0;
+uniform vec2 trample_centre = vec2(0.0);
+uniform float trample_reach = 0.0;
+
 // One repeat of the gust noise covers 1 / this many metres, and drifts downwind this fast.
 const float GUST_SCALE = 0.018;
 const float GUST_SPEED = 5.0;
@@ -30,11 +36,30 @@ const float SHRINK_SHARE = 0.25;
 const float SHADE_VARIATION = 0.3;
 const float ROOT_LIGHT = 0.35;
 const float DRY_BLEND = 0.18;
+// Height left of a tuft lying flat, and how far around its root it feels the trampling.
+const float TRAMPLED_HEIGHT = 0.06;
+const float TRAMPLE_RADIUS = 0.15;
+const float TRAMPLE_FADE = 16.0;
 const float GRASS_ROUGHNESS = 0.8;
 const float GRASS_SPECULAR = 0.15;
 
 varying vec3 ground_normal;
 varying flat vec3 look; // blade shade, dry share, unused
+
+// How flat the tuft lies, from 0 (upright) to 1.
+float trampled(vec2 root) {
+	vec2 away = abs(root - trample_centre);
+	float inside = 1.0 - smoothstep(trample_reach - TRAMPLE_FADE, trample_reach, max(away.x, away.y));
+	if (inside <= 0.0) {
+		return 0.0;
+	}
+	float flattest = 0.0;
+	for (int corner = 0; corner < 4; corner++) {
+		vec2 side = vec2(float(corner & 1), float(corner >> 1)) * 2.0 - 1.0;
+		flattest = max(flattest, textureLod(trample_map, (root + side * TRAMPLE_RADIUS) / trample_span, 0.0).r);
+	}
+	return flattest * inside;
+}
 
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
@@ -52,6 +77,7 @@ void vertex() {
 	lean = clamp(lean, -MAX_LEAN, MAX_LEAN);
 	// Lower the blade as it leans, so it bends over instead of stretching.
 	VERTEX += (wind * sin(lean) - vec3(0.0, 1.0 - cos(lean), 0.0)) * UV2.x;
+	VERTEX.y *= mix(1.0, TRAMPLED_HEIGHT, trampled(root.xz));
 
 	ground_normal = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	float dry_edge = 1.0 - dryness;

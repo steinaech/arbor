@@ -115,7 +115,8 @@ Each field has an `ArborPlacement`:
 
 **Grass** (`ArborGrass`): tuft shape, colours, dry patches and wind. It thins out toward **View
 Distance** instead of ending in a line. Presets: meadow, lawn, dry steppe, reeds. A lawn needs a
-higher density than the default, around 30.
+higher density than the default, around 30. To press grass flat, such as under wheels, call
+`set_trampling()` with a map of the ground seen from above.
 
 **Rocks** (`ArborRock`): size, flat facets, sharpness, lumps, ledges, colours, and a cover of
 moss, snow or sand on top. Presets: boulder, river stone, slab, crag. **Variants** sets how many

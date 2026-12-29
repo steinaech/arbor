@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- **Trampling:** `ArborGrass.set_trampling()` bends grass down where a map says so, such as under wheels. Every `ArborGrass3D` is in the `arbor_grass` group.
+
 ## 0.3.0
 
 - **Grass:** `ArborGrass3D` fills the ground around the camera with wind-blown tufts from an `ArborGrass` resource. Presets: meadow, lawn, dry steppe, reeds.

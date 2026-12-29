@@ -7,6 +7,8 @@ extends Node3D
 ## Cells of tufts fill in ahead of the camera and are reused behind it. Each tuft shrinks away
 ## at its own distance, so the field thins out instead of ending in a line.
 
+## Every field is in this group while the scene runs.
+const GROUP := &"arbor_grass"
 const CELL_SIZE := 8.0
 const DEFAULT_DENSITY := 9.0
 ## Tufts go at a random distance between this share of the view distance and all of it.
@@ -60,6 +62,7 @@ var _dry_patches := ArborNoise.fractal(DRY_PATCH_FREQUENCY, DRY_PATCH_OCTAVES)
 
 
 func _init() -> void:
+	add_to_group(GROUP)
 	_cells.name = "GrassCells"
 	# Starting values skip their setters, so pass them on here.
 	_cells.placement = placement
