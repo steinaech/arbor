@@ -9,7 +9,7 @@ extends Node3D
 
 ## Every field is in this group while the scene runs.
 const GROUP := &"arbor_grass"
-const CELL_SIZE := 8.0
+const CELL_SIZE := 16.0
 const DEFAULT_DENSITY := 9.0
 ## Tufts go at a random distance between this share of the view distance and all of it.
 const THINNING_START := 0.45
@@ -109,6 +109,12 @@ func _create_cell() -> Node3D:
 func _fill_cell(cell_node: Node3D, cell: Vector2i, rect: Rect2, ground: ArborGround) -> void:
 	var origin := cell_node.position
 	var placed := placement.place(rect, cell, ground, origin)
+	if placed.transforms.is_empty():
+		for part in 2:
+			var mmi := cell_node.get_child(part) as MultiMeshInstance3D
+			mmi.visible = false
+			mmi.multimesh.instance_count = 0
+		return
 	var buffer := PackedFloat32Array()
 	buffer.resize(placed.transforms.size() * FLOATS_PER_TUFT)
 	var rng := RandomNumberGenerator.new()
@@ -142,6 +148,7 @@ func _fill_part(instance: MultiMeshInstance3D, mesh: Mesh, buffer: PackedFloat32
 	var tufts := instance.multimesh
 	tufts.mesh = mesh
 	tufts.instance_count = buffer.size() / FLOATS_PER_TUFT
+	instance.visible = tufts.instance_count > 0
 	if tufts.instance_count > 0:
 		tufts.buffer = buffer
 	instance.cast_shadow = cast_shadow

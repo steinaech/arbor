@@ -90,6 +90,20 @@ const CLUMP_EDGE := Vector2(-0.15, 0.2)
 		emit_changed()
 
 
+var _clump_noise: FastNoiseLite
+var _clump_noise_key := Vector2.ZERO
+
+
+func _get_clump_noise() -> FastNoiseLite:
+	if clumping <= 0.0:
+		return null
+	var key := Vector2(clump_size, float(random_seed))
+	if _clump_noise == null or _clump_noise_key != key:
+		_clump_noise_key = key
+		_clump_noise = ArborNoise.fractal(1.0 / clump_size, 2, random_seed)
+	return _clump_noise
+
+
 ## The part of the world covered, as x and z. Zero size means no limit.
 func area_around(centre: Vector3) -> Rect2:
 	return Rect2(Vector2(centre.x, centre.z) - area_size * 0.5, area_size)
@@ -119,7 +133,7 @@ func place(rect: Rect2, cell: Vector2i, ground: ArborGround, origin: Vector3) ->
 	var slot_size := rect.size / slots_per_side
 	var lowest_up := cos(deg_to_rad(max_slope))
 	var highest_up := cos(deg_to_rad(min_slope))
-	var clumps := ArborNoise.fractal(1.0 / clump_size, 2, random_seed) if clumping > 0.0 else null
+	var clumps := _get_clump_noise()
 	for row in slots_per_side:
 		for column in slots_per_side:
 			var slot_roll := rng.randf()

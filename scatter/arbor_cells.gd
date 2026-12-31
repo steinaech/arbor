@@ -7,10 +7,14 @@ extends Node3D
 ## node owns one as a child, passes its settings on and says how to make and fill a cell;
 ## this knows nothing about what grows in it.
 
-const BUDGET_USEC := 3000
+## Shared per-frame time budget across all ArborCells in the scene, microseconds.
+const FRAME_BUDGET_USEC := 1200
 ## Physics bodies can only be hit by rays once the physics server has stepped.
 const PHYSICS_FRAMES_BEFORE_START := 2
 const MAX_CELLS_WITHOUT_CAMERA := 4096
+
+static var _budget_frame := -1
+static var _budget_used_usec := 0
 
 ## False while the owner has nothing to fill cells with.
 var has_content := false:
@@ -144,10 +148,15 @@ func _process(_delta: float) -> void:
 	if camera == null and view_distance > 0.0:
 		return
 	var eye := camera.global_position if camera else Vector3.ZERO
-	var eye_cell := Vector2i((Vector2(eye.x, eye.z) / _cell_size).floor())
+	var eye_2d := Vector2(eye.x, eye.z)
+	# Skip planning completely for bounded fields that are out of view range.
+	if view_distance > 0.0 and _area.has_area() and _live.is_empty() and _queue.is_empty():
+		if _distance(eye_2d, _area) > view_distance + _cell_size:
+			return
+	var eye_cell := Vector2i((eye_2d / _cell_size).floor())
 	if _plan_stale or (eye_cell != _eye_cell and view_distance > 0.0):
 		_eye_cell = eye_cell
-		_plan(Vector2(eye.x, eye.z))
+		_plan(eye_2d)
 	if not _queue.is_empty():
 		_fill_queue()
 
@@ -193,11 +202,18 @@ func _candidate_cells(eye: Vector2) -> Array[Vector2i]:
 
 
 func _fill_queue() -> void:
+	var frame := Engine.get_process_frames()
+	if frame != _budget_frame:
+		_budget_frame = frame
+		_budget_used_usec = 0
+	if _budget_used_usec >= FRAME_BUDGET_USEC:
+		return
 	if not _terrain_checked or (_terrain and not is_instance_valid(_terrain_data)):
 		_terrain_checked = true
 		_watch_terrain(ArborGround.find_terrain(self))
 	var ground := ArborGround.new(self, _terrain, placement.ground_layers, _field_position().y)
-	var deadline := Time.get_ticks_usec() + BUDGET_USEC
+	var started := Time.get_ticks_usec()
+	var deadline := started + (FRAME_BUDGET_USEC - _budget_used_usec)
 	while not _queue.is_empty() and Time.get_ticks_usec() < deadline:
 		var cell: Vector2i = _queue.pop_front()
 		var rect := _cell_rect(cell)
@@ -207,6 +223,7 @@ func _fill_queue() -> void:
 		cell_node.position = Vector3(centre.x, 0.0, centre.y)
 		_fill_cell.call(cell_node, cell, rect.intersection(_area) if _area.has_area() else rect, ground)
 		add_child(cell_node)
+	_budget_used_usec += Time.get_ticks_usec() - started
 
 
 ## The cell's node, new or reused if it has none yet, taken out of the tree.
