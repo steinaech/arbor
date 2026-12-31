@@ -55,10 +55,16 @@ func sample(x: float, z: float) -> bool:
 
 ## Which terrain texture covers most of the last sampled point, or NO_TEXTURE off Terrain3D.
 func texture() -> int:
+	return texture_at(position.x, position.z)
+
+
+## Which terrain texture covers most of (x, z), or NO_TEXTURE off Terrain3D.
+## Cheap to call before sample() to reject slots on the wrong texture without computing normals.
+func texture_at(x: float, z: float) -> int:
 	if _terrain_data == null:
 		return NO_TEXTURE
 	# x is the base texture, y the one over it, z how much the one over it shows.
-	var layers: Vector3 = _terrain_data.get_texture_id(position)
+	var layers: Vector3 = _terrain_data.get_texture_id(Vector3(x, 0.0, z))
 	if is_nan(layers.x):
 		return NO_TEXTURE
 	return int(layers.y) if layers.z > 0.5 else int(layers.x)

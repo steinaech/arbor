@@ -149,12 +149,14 @@ func place(rect: Rect2, cell: Vector2i, ground: ArborGround, origin: Vector3) ->
 				var cover := smoothstep(CLUMP_EDGE.x, CLUMP_EDGE.y, clumps.get_noise_2d(x, z))
 				if clump_roll > lerpf(1.0, cover, clumping):
 					continue
+			if not terrain_textures.is_empty():
+				var tex := ground.texture_at(x, z)
+				if tex != ArborGround.NO_TEXTURE and tex not in terrain_textures:
+					continue
 			if not ground.sample(x, z):
 				continue
 			var up := ground.normal
 			if up.y < lowest_up or up.y > highest_up or ground.position.y < height_range.x or ground.position.y > height_range.y:
-				continue
-			if not terrain_textures.is_empty() and ground.texture() not in terrain_textures:
 				continue
 			var size := lerpf(scale_range.x, scale_range.y, pow(size_roll, small_bias))
 			var turned := Basis(Vector3.UP, turn).scaled(Vector3.ONE * size)

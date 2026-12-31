@@ -9,7 +9,7 @@ extends Node3D
 
 ## Every field is in this group while the scene runs.
 const GROUP := &"arbor_grass"
-const CELL_SIZE := 16.0
+const CELL_SIZE := 10.0
 const DEFAULT_DENSITY := 9.0
 ## Tufts go at a random distance between this share of the view distance and all of it.
 const THINNING_START := 0.45
